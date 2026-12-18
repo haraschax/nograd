@@ -30,3 +30,41 @@ To play against a perfect player that was trained classically:
 ## Hacks still to fix
 - 20% of the population is hardcoded to be a perfect player, without that convergence is not reliable
 - The architecture is handcoded and arbitrary, that should ideally also be learned
+
+
+## Unseeded mutation duels (CPU, Python standard library)
+
+Run `python3 duels.py --seed 0 --output /tmp/moves.json` to train from scratch.
+Run `python3 -m unittest -v test_duels` for a separate exhaustive check.
+The JSON maps a nine-character board (row-major, X starts, dots are empty)
+to a zero-based square. For example, the move on `XX.OO....` is 2.
+
+This experiment uses a table of genes in place of the neural genome. It
+needs no saved DNA, perfect moves, pretrained opponents or training labels.
+Each gene starts as a random legal move. Each sweep shuffles the playable
+boards across all depths. At a board the parent competes with single-gene
+mutants, one for each alternative move. Both sides then use the current
+parent until the game ends. Replace the parent only for a strictly better
+terminal outcome (win beats draw beats loss). Ties keep the old gene.
+
+Why it stabilizes: once play with fewer empty squares is optimal, each
+duel at the next depth measures the true result of choosing that move.
+After one sweep the one-empty boards are optimal, after two the two-empty
+boards are also optimal, and so on. Nine sweeps suffice, plus at most one
+to detect no replacements. This relies on complete state coverage and
+independent genes. It does not establish convergence for shared weights.
+
+To reproduce the 100-seed check, run from the repository root:
+
+```python
+from collections import Counter
+from test_duels import audit, train
+
+counts = Counter()
+for seed in range(100):
+    policy, changes = train(seed)
+    assert audit(policy) == len(policy) == 4520
+    assert changes[-1] == 0
+    counts[len(changes)] += 1
+print(counts)
+```
