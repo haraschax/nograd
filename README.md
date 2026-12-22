@@ -8,7 +8,38 @@ When playing perfectly against a perfect player, games should last 9 moves. As y
 
 
 
-## How to use
+## Unseeded CPU experiment (issue #2)
+
+With Python 3.10+ and NumPy installed, run:
+
+```sh
+python selfplay.py --seed 0
+python selfplay.py --play
+python -m unittest -v test_selfplay
+```
+
+The first command writes a neural policy to `organic_dna.npz`. The second
+lets you play X against it in the terminal. This file is separate from the
+original GPU experiment's pickle checkpoints.
+
+Training starts with random weights. Rotations and reflections share one
+input, and the side about to move always sees its own marks as +1. A fixed
+random ReLU layer feeds nine move scores. In each generation, every legal
+first move competes by playing out the rest of the game with the frozen
+policy on both sides. The trainer caches those continuations from shorter
+games to longer ones. It updates the output weights to separate better
+moves from worse ones using a margin rule, without backpropagation.
+
+A generation with no updates means the policy cannot improve by changing
+one move at any position. Starting at the last turn and working backwards,
+each continuation then has the optimal outcome. The separate test checks
+that argument with a bitboard minimax solver on all 4,520 playable positions
+for seeds 0 through 9. The solver never supplies training labels.
+
+This is an alternative trainer. It enumerates positions during training
+and does not establish convergence for the original genetic algorithm.
+
+## How to use the original GPU experiment
 
 To train a tic-tac-toe player just run (can be visualized with tensorboard):
 ```
