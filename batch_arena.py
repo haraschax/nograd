@@ -241,12 +241,6 @@ class Players():
     self.params = params
     self.weights = None
 
-    if os.path.isfile('perfect_moves.pkl'):
-      self.perfect_dataset = pickle.load(open('perfect_moves.pkl', 'rb'))
-    else:
-      self.perfect_dataset = generate_perfect_moves()
-
-
   def run_dna(self, dna_by_gene, input_vector):
     #input_vector = input_vector.clone().bool() 
     input_vector_clone = input_vector.clone()
